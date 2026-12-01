@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>District — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header style="display:flex;justify-content:space-between;align-items:center"><div><h1><i data-lucide="building-2"></i>District Official Dashboard</h1><p>Reporting & oversight</p></div><form method="POST" action="/logout" style="margin:0"><button class="btn-primary" style="padding:.6rem 1.2rem;font-size:.85rem;background:#c53030;border:none;cursor:pointer"><i data-lucide="log-out" class="icon-inline"></i>Logout</button></form></header>
+    <div class="stats">
+      <div class="stat"><div class="label"><i data-lucide="bar-chart-3"></i>Total in District</div><div class="value"><%= stats.total %></div></div>
+      <div class="stat active"><div class="label"><i data-lucide="check-circle"></i>Active</div><div class="value"><%= stats.active %></div></div>
+      <div class="stat pending"><div class="label"><i data-lucide="clock"></i>Pending</div><div class="value"><%= stats.pending %></div></div>
+      <div class="stat suspended"><div class="label"><i data-lucide="ban"></i>Suspended</div><div class="value"><%= stats.suspended %></div></div>
+    </div>
+    <div class="card">
+      <h3><i data-lucide="list"></i>District Hawkers Report</h3>
+      <table>
+        <tr><th><i data-lucide="user"></i>Name</th><th><i data-lucide="file-badge"></i>Permit</th><th><i data-lucide="circle-dot"></i>Status</th></tr>
+        <% hawkers.forEach(h => { %>
+          <tr><td><%= h.name %></td><td><%= h.permit || '' %></td><td><span class="badge <%= h.status %>"><%= h.status %></span></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

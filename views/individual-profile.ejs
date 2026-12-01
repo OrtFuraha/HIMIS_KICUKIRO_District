@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Individual Profile — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header><h1><i data-lucide="user"></i>Individual Profile</h1><p><a href="/individuals" style="color:#2b6cb0;text-decoration:none"><i data-lucide="arrow-left" class="icon-inline"></i>Back to list</a></p></header>
+    <div class="card" style="padding:1.5rem 2rem;margin-bottom:1.5rem">
+      <div style="display:flex;gap:2rem;align-items:flex-start">
+        <% if (individual.photo_path) { %>
+          <img src="<%= individual.photo_path %>" style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:2px solid #e2e8f0">
+        <% } else { %>
+          <div style="width:120px;height:120px;background:#edf2f7;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#a0aec0"><i data-lucide="camera" style="width:40px;height:40px"></i></div>
+        <% } %>
+        <div>
+          <h2 style="margin-bottom:.4rem"><i data-lucide="user" class="icon-inline"></i><%= individual.first_name %> <%= individual.middle_name || '' %> <%= individual.last_name %></h2>
+          <p style="color:#718096;font-size:.9rem"><i data-lucide="fingerprint" class="icon-inline"></i>Individual ID: <strong><%= individual.individual_code %></strong></p>
+          <p style="color:#718096;font-size:.9rem"><i data-lucide="fingerprint" class="icon-inline"></i>National ID: <strong><%= individual.national_id || '—' %></strong></p>
+          <p style="color:#718096;font-size:.9rem"><i data-lucide="user" class="icon-inline"></i>Gender: <strong><%= individual.gender || '—' %></strong> &bull; <i data-lucide="calendar" class="icon-inline"></i>DOB: <strong><%= individual.dob || '—' %></strong></p>
+          <p style="color:#718096;font-size:.9rem"><i data-lucide="phone" class="icon-inline"></i>Phone: <strong><%= individual.phone || '—' %></strong></p>
+          <p style="margin-top:.5rem;font-size:1rem"><i data-lucide="alert-triangle" class="icon-inline"></i><strong style="color:#c53030"><%= incidents.length %></strong> total apprehension(s)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><i data-lucide="history"></i>Complete Incident History</h3>
+      <% if (incidents.length === 0) { %>
+        <p style="padding:1.5rem;color:#a0aec0"><i data-lucide="inbox" class="icon-inline"></i>No apprehension incidents in your jurisdiction for this individual.</p>
+      <% } else { %>
+      <table>
+        <tr><th><i data-lucide="calendar"></i>Date</th><th><i data-lucide="fingerprint"></i>Incident ID</th><th><i data-lucide="map-pin"></i>Location</th><th><i data-lucide="alert-circle"></i>Reason</th><th><i data-lucide="package"></i>Items</th><th><i data-lucide="circle-dot"></i>Outcome</th><th></th></tr>
+        <% incidents.forEach(inc => { %>
+          <tr>
+            <td><%= inc.date_of_apprehension %></td>
+            <td><%= inc.incident_code %></td>
+            <td style="font-size:.85rem"><%= inc.sector || '' %> › <%= inc.cell || '' %><%= inc.village ? ' › ' + inc.village : '' %></td>
+            <td style="font-size:.85rem"><%= inc.reason || '' %></td>
+            <td><%= inc.item_count %></td>
+            <td><span class="badge Active"><%= inc.outcome %></span></td>
+            <td><a href="/apprehensions/<%= inc.id %>" style="color:#2b6cb0;font-size:.85rem"><i data-lucide="eye" class="icon-inline"></i>View →</a></td>
+          </tr>
+        <% }) %>
+      </table>
+      <% } %>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Seized Items Report — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header><h1><i data-lucide="package"></i>Seized Items Report</h1><p>Aggregated items by name and measurement unit</p></header>
+    <form method="GET" action="/reports/seized-items" style="margin-bottom:1rem;display:flex;gap:.6rem;align-items:center">
+      <label style="font-size:.85rem;color:#718096"><i data-lucide="calendar" class="icon-inline"></i>From <input type="date" name="from" value="<%= from %>" style="padding:.5rem;border:1px solid #e2e8f0;border-radius:6px"></label>
+      <label style="font-size:.85rem;color:#718096"><i data-lucide="calendar" class="icon-inline"></i>To <input type="date" name="to" value="<%= to %>" style="padding:.5rem;border:1px solid #e2e8f0;border-radius:6px"></label>
+      <button type="submit" class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem"><i data-lucide="filter"></i>Filter</button>
+    </form>
+    <div class="card">
+      <h3><i data-lucide="bar-chart-3"></i>Summary</h3>
+      <div class="stats" style="padding:1rem 1.5rem;margin:0">
+        <div class="stat"><div class="label"><i data-lucide="tag"></i>Distinct Item Types</div><div class="value"><%= rows.length %></div></div>
+        <div class="stat"><div class="label"><i data-lucide="alert-triangle"></i>Total Incidents in Scope</div><div class="value"><%= incidentsTotal %></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1.5rem">
+      <h3><i data-lucide="package"></i>Aggregated Seized Items</h3>
+      <% if (rows.length === 0) { %>
+        <p style="padding:1.5rem;color:#a0aec0"><i data-lucide="inbox" class="icon-inline"></i>No items recorded in this scope.</p>
+      <% } else { %>
+      <table>
+        <tr><th>#</th><th><i data-lucide="package"></i>Item Name</th><th><i data-lucide="tag"></i>Category</th><th><i data-lucide="hash"></i>Total Quantity</th><th><i data-lucide="ruler"></i>Unit</th><th><i data-lucide="alert-triangle"></i>Incidents</th></tr>
+        <% rows.forEach((r, i) => { %>
+          <tr><td><%= i+1 %></td><td><%= r.item_name %></td><td><%= r.category || '' %></td><td><%= r.qty %></td><td><%= r.unit %></td><td><%= r.incidents %></td></tr>
+        <% }) %>
+      </table>
+      <% } %>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Apprehension Management — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header>
+      <h1><i data-lucide="alert-triangle"></i>Apprehension Management</h1>
+      <p>Record, track, and report apprehended individuals</p>
+    </header>
+    <div class="stats">
+      <div class="stat"><div class="label"><i data-lucide="alert-triangle"></i>Total Incidents</div><div class="value"><%= stats.incidents %></div></div>
+      <div class="stat"><div class="label"><i data-lucide="user"></i>Unique Individuals</div><div class="value"><%= stats.individuals %></div></div>
+      <div class="stat"><div class="label"><i data-lucide="package"></i>Confiscated Items</div><div class="value"><%= stats.items %></div></div>
+      <div class="stat pending"><div class="label"><i data-lucide="repeat"></i>Repeat Apprehensions</div><div class="value"><%= stats.repeat %></div></div>
+    </div>
+    <div class="card" style="padding:1.2rem 1.5rem;margin-bottom:1.5rem">
+      <h3 style="border:none;padding:0 0 .8rem 0"><i data-lucide="zap"></i>Quick Actions</h3>
+      <a href="/apprehensions/new" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;margin-right:.6rem"><i data-lucide="plus"></i>Register New Apprehension</a>
+      <a href="/individuals" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;background:#4a5568;margin-right:.6rem"><i data-lucide="search"></i>Search Individual</a>
+      <a href="/reports/apprehensions" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;background:#4a5568;margin-right:.6rem"><i data-lucide="bar-chart-3"></i>Generate Reports</a>
+      <a href="/reports/seized-items" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;background:#4a5568"><i data-lucide="package"></i>Seized Items Report</a>
+    </div>
+    <div class="card">
+      <h3><i data-lucide="history"></i>Recent Apprehension Activities</h3>
+      <table>
+        <tr><th><i data-lucide="calendar"></i>Date</th><th><i data-lucide="fingerprint"></i>Incident ID</th><th><i data-lucide="user"></i>Individual</th><th><i data-lucide="map-pin"></i>Location</th><th><i data-lucide="package"></i>Items</th><th><i data-lucide="circle-dot"></i>Outcome</th><th></th></tr>
+        <% recent.forEach(r => { %>
+          <tr>
+            <td><%= r.date_of_apprehension %></td>
+            <td><%= r.incident_code %></td>
+            <td><%= r.first_name %> <%= r.last_name %> <span style="color:#a0aec0;font-size:.8rem">(<%= r.individual_code %>)</span></td>
+            <td style="font-size:.85rem"><%= r.sector || '' %> › <%= r.cell || '' %><%= r.village ? ' › ' + r.village : '' %></td>
+            <td><%= r.item_count %></td>
+            <td><span class="badge Active"><%= r.outcome %></span></td>
+            <td><a href="/apprehensions/<%= r.id %>" style="color:#2b6cb0;font-size:.85rem"><i data-lucide="eye" class="icon-inline"></i>View →</a></td>
+          </tr>
+        <% }) %>
+        <% if (recent.length === 0) { %>
+          <tr><td colspan="7" style="text-align:center;color:#a0aec0;padding:2rem"><i data-lucide="inbox" class="icon-inline"></i>No apprehension records yet. Click "Register New Apprehension".</td></tr>
+        <% } %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

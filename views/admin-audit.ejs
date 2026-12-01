@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Audit Log — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header><h1><i data-lucide="clipboard-list"></i>Audit Log</h1><p>Last 200 system actions</p></header>
+    <div class="card">
+      <table>
+        <tr><th><i data-lucide="clock"></i>When</th><th><i data-lucide="user"></i>Actor</th><th><i data-lucide="activity"></i>Action</th><th><i data-lucide="target"></i>Target</th><th><i data-lucide="file-text"></i>Details</th></tr>
+        <% logs.forEach(l => { %>
+          <tr>
+            <td style="font-size:.8rem;color:#718096"><%= l.created_at %></td>
+            <td><%= l.username || '—' %></td>
+            <td><span class="badge Active"><%= l.action %></span></td>
+            <td><%= l.target || '' %></td>
+            <td style="font-size:.8rem;color:#4a5568"><%= l.details || '' %></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

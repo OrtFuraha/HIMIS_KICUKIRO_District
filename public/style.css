@@ -1,0 +1,131 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f5f7fa;
+  color: #1a202c;
+  min-height: 100vh;
+}
+
+/* ---- Home ---- */
+.home {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh;
+  background: url('/kigali-sunrise.png') center/cover no-repeat fixed;
+}
+.home .hero {
+  text-align: center; max-width: 640px; padding: 2rem;
+  background: rgba(255,255,255,0.82);
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+.home h1 {
+  font-size: 3rem; font-weight: 300; letter-spacing: -1px; margin-bottom: 1rem;
+}
+.home h1 span { font-weight: 700; color: #2b6cb0; }
+.home p {
+  font-size: 1.15rem; color: #4a5568; margin-bottom: 2.5rem; line-height: 1.6;
+}
+.btn-primary {
+  display: inline-block; padding: 0.9rem 2.5rem;
+  background: #2b6cb0; color: white; text-decoration: none;
+  border-radius: 8px; font-size: 1rem; font-weight: 500;
+  border: none; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: #2c5282; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(43,108,176,.3); }
+
+/* ---- Login ---- */
+.login-wrap {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh;
+  background: url('/security-room.png') center/cover no-repeat fixed;
+}
+.login-card {
+  background: rgba(255,255,255,0.95);
+  padding: 2.5rem; border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.35); width: 100%; max-width: 400px;
+  backdrop-filter: blur(8px);
+}
+.login-card h2 { margin-bottom: 0.5rem; font-weight: 600; }
+.login-card .sub { color: #718096; font-size: 0.9rem; margin-bottom: 1.8rem; }
+.login-card label { display: block; font-size: 0.85rem; color: #4a5568; margin-bottom: 0.4rem; margin-top: 1rem; }
+.login-card input {
+  width: 100%; padding: 0.7rem 0.9rem; border: 1px solid #e2e8f0;
+  border-radius: 8px; font-size: 0.95rem; outline: none; transition: border 0.2s;
+  background: white;
+}
+.login-card input:focus { border-color: #2b6cb0; }
+.login-card button {
+  width: 100%; margin-top: 1.5rem; padding: 0.8rem;
+  background: #2b6cb0; color: white; border: none; border-radius: 8px;
+  font-size: 1rem; cursor: pointer; transition: background 0.2s;
+}
+.login-card button:hover { background: #2c5282; }
+.error { background: #fed7d7; color: #c53030; padding: 0.7rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem; }
+
+/* ---- Dashboard Layout ---- */
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px; background: #1a202c; color: #e2e8f0; padding: 1.5rem 1rem;
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.sidebar h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #718096; margin: 1rem 0 0.5rem 0.5rem; }
+.sidebar a {
+  color: #cbd5e0; text-decoration: none; padding: 0.6rem 0.8rem;
+  border-radius: 6px; font-size: 0.9rem; transition: background 0.2s;
+}
+.sidebar a:hover, .sidebar a.active { background: #2d3748; color: white; }
+.sidebar .brand { font-size: 1.15rem; font-weight: 700; color: white; margin-bottom: 1.5rem; }
+.sidebar .user-box { margin-top: auto; padding: 0.8rem; background: #2d3748; border-radius: 8px; font-size: 0.8rem; }
+.sidebar .user-box form { margin-top: 0.5rem; }
+.sidebar .user-box button {
+  background: #e53e3e; color: white; border: none; padding: 0.4rem 0.8rem;
+  border-radius: 4px; font-size: 0.75rem; cursor: pointer; width: 100%;
+}
+
+.main { flex: 1; padding: 2rem 2.5rem; overflow-y: auto; }
+.main header { margin-bottom: 2rem; }
+.main header h1 { font-size: 1.6rem; font-weight: 600; }
+.main header p { color: #718096; font-size: 0.9rem; margin-top: 0.2rem; }
+
+/* ---- Stat cards ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat {
+  background: white; padding: 1.3rem; border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+.stat .label { font-size: 0.75rem; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat .value { font-size: 2rem; font-weight: 700; margin-top: 0.4rem; }
+.stat.active .value { color: #2f855a; }
+.stat.pending .value { color: #d69e2e; }
+.stat.suspended .value { color: #c53030; }
+
+/* ---- Table ---- */
+.card { background: white; border-radius: 10px; border: 1px solid #e2e8f0; overflow: hidden; }
+.card h3 { padding: 1.2rem 1.5rem; border-bottom: 1px solid #e2e8f0; font-size: 1rem; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+table th { text-align: left; padding: 0.75rem 1.5rem; background: #f7fafc; font-size: 0.75rem; text-transform: uppercase; color: #718096; letter-spacing: 0.5px; }
+table td { padding: 0.85rem 1.5rem; border-top: 1px solid #edf2f7; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 500; }
+.badge.Active { background: #c6f6d5; color: #22543d; }
+.badge.Pending { background: #fefcbf; color: #744210; }
+.badge.Suspended { background: #fed7d7; color: #742a2a; }
+
+/* ---- Forms ---- */
+.form-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.7rem; padding: 1.2rem 1.5rem; border-top: 1px solid #e2e8f0; }
+.form-inline input, .form-inline select {
+  padding: 0.6rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.85rem;
+}
+.form-inline button {
+  background: #2b6cb0; color: white; border: none; border-radius: 6px;
+  padding: 0.6rem; cursor: pointer; font-size: 0.85rem;
+}
+
+/* ---- Lucide icons ---- */
+.icon-inline { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; stroke-width: 2; }
+.sidebar a i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 8px; stroke-width: 2; }
+.sidebar .brand i { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+h3 i { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; stroke-width: 2; }
+.stat .label i { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+button i, .btn-primary i { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
+table th i { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; opacity: .75; }

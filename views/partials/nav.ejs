@@ -1,0 +1,24 @@
+<div class="sidebar">
+  <div class="brand"><i data-lucide="landmark"></i>HMIS</div>
+  <a href="/dashboard" class="<%= currentPath === '/dashboard' ? 'active' : '' %>"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+
+  <% if (user) { %>
+    <h3>Operations</h3>
+    <a href="/apprehensions" class="<%= currentPath.startsWith('/apprehensions') ? 'active' : '' %>"><i data-lucide="alert-triangle"></i>Apprehension Management</a>
+    <a href="/individuals" class="<%= currentPath.startsWith('/individuals') ? 'active' : '' %>"><i data-lucide="user"></i>Individuals</a>
+    <a href="/reports/apprehensions" class="<%= currentPath.startsWith('/reports') ? 'active' : '' %>"><i data-lucide="bar-chart-3"></i>Reports &amp; Exports</a>
+  <% } %>
+
+  <% if (user && user.role === 'admin') { %>
+    <h3>Administration</h3>
+    <a href="/admin/users" class="<%= currentPath.startsWith('/admin/users') ? 'active' : '' %>"><i data-lucide="users"></i>User Management</a>
+    <a href="/admin/locations" class="<%= currentPath === '/admin/locations' ? 'active' : '' %>"><i data-lucide="map"></i>Administrative Locations</a>
+    <a href="/admin/audit" class="<%= currentPath === '/admin/audit' ? 'active' : '' %>"><i data-lucide="clipboard-list"></i>Audit Logs</a>
+  <% } %>
+
+  <div class="user-box">
+    <strong><i data-lucide="user-circle" class="icon-inline"></i><%= user.name %></strong><br>
+    <span style="opacity:.7"><%= user.role.replace(/_/g,' ') %></span>
+    <form method="POST" action="/logout"><button><i data-lucide="log-out" class="icon-inline"></i>Logout</button></form>
+  </div>
+</div>

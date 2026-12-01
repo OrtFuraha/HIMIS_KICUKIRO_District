@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Apprehension Reports — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header><h1><i data-lucide="bar-chart-3"></i>Apprehension Reports</h1><p>Filter, view, and export</p></header>
+    <form method="GET" action="/reports/apprehensions" style="margin-bottom:1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+      <label style="font-size:.85rem;color:#718096"><i data-lucide="calendar" class="icon-inline"></i>From <input type="date" name="from" value="<%= from %>" style="padding:.5rem;border:1px solid #e2e8f0;border-radius:6px"></label>
+      <label style="font-size:.85rem;color:#718096"><i data-lucide="calendar" class="icon-inline"></i>To <input type="date" name="to" value="<%= to %>" style="padding:.5rem;border:1px solid #e2e8f0;border-radius:6px"></label>
+      <button type="submit" class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem"><i data-lucide="filter"></i>Filter</button>
+      <a href="/reports/apprehensions.xlsx?from=<%= from %>&to=<%= to %>" class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem;background:#2f855a;text-decoration:none"><i data-lucide="sheet"></i>Excel</a>
+      <a href="/reports/apprehensions.pdf?from=<%= from %>&to=<%= to %>" class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem;background:#c53030;text-decoration:none"><i data-lucide="file-text"></i>PDF</a>
+      <a href="/reports/seized-items?from=<%= from %>&to=<%= to %>" class="btn-primary" style="padding:.5rem 1.2rem;font-size:.85rem;background:#4a5568;text-decoration:none"><i data-lucide="package"></i>Seized Items Report →</a>
+    </form>
+    <div class="card">
+      <h3><i data-lucide="list"></i><%= incidents.length %> incident(s)</h3>
+      <table>
+        <tr><th><i data-lucide="calendar"></i>Date</th><th><i data-lucide="fingerprint"></i>Incident ID</th><th><i data-lucide="user"></i>Individual</th><th><i data-lucide="map-pin"></i>Location</th><th><i data-lucide="alert-circle"></i>Reason</th><th><i data-lucide="package"></i>Items</th><th></th></tr>
+        <% incidents.forEach(i => { %>
+          <tr>
+            <td><%= i.date_of_apprehension %></td>
+            <td><%= i.incident_code %></td>
+            <td><%= i.first_name %> <%= i.last_name %> <span style="color:#a0aec0;font-size:.8rem">(<%= i.individual_code %>)</span></td>
+            <td style="font-size:.85rem"><%= i.sector || '' %> › <%= i.cell || '' %><%= i.village ? ' › ' + i.village : '' %></td>
+            <td style="font-size:.85rem"><%= i.reason || '' %></td>
+            <td><%= i.item_count %></td>
+            <td><a href="/apprehensions/<%= i.id %>" style="color:#2b6cb0;font-size:.85rem"><i data-lucide="eye" class="icon-inline"></i>View →</a></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

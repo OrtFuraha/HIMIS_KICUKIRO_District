@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>User Management — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header style="display:flex;justify-content:space-between;align-items:center">
+      <div><h1><i data-lucide="users"></i>User Management</h1><p>Create, edit, and control all system accounts</p></div>
+      <a href="/admin/users/new" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem"><i data-lucide="user-plus"></i>Create User</a>
+    </header>
+    <% if (msg) { %><div style="background:#c6f6d5;color:#22543d;padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem"><i data-lucide="check-circle" class="icon-inline"></i><%= msg %></div><% } %>
+    <% if (err) { %><div style="background:#fed7d7;color:#c53030;padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem"><i data-lucide="alert-circle" class="icon-inline"></i><%= err %></div><% } %>
+    <form method="GET" action="/admin/users" style="margin-bottom:1rem;display:flex;gap:.5rem">
+      <input name="q" value="<%= search %>" placeholder="Search by name or username…" style="padding:.6rem .9rem;border:1px solid #e2e8f0;border-radius:8px;flex:1;max-width:360px">
+      <button type="submit" class="btn-primary" style="padding:.6rem 1.2rem;font-size:.85rem"><i data-lucide="search"></i>Search</button>
+    </form>
+    <div class="card">
+      <h3><i data-lucide="list"></i><%= users.length %> account(s)</h3>
+      <table>
+        <tr><th><i data-lucide="user"></i>Name</th><th><i data-lucide="key"></i>Username</th><th><i data-lucide="badge"></i>Role</th><th><i data-lucide="map-pin"></i>Jurisdiction</th><th><i data-lucide="circle-dot"></i>Status</th><th><i data-lucide="settings"></i>Actions</th></tr>
+        <% users.forEach(u => { %>
+          <tr>
+            <td><%= u.first_name %> <%= u.last_name %></td>
+            <td><%= u.username %></td>
+            <td><%= labelRole(u.role) %></td>
+            <td style="font-size:.8rem;color:#4a5568">
+              <% if (u.district) { %><%= u.district %><% } %>
+              <% if (u.sector) { %> › <%= u.sector %><% } %>
+              <% if (u.cell) { %> › <%= u.cell %><% } %>
+              <% if (u.village) { %> › <%= u.village %><% } %>
+              <% if (!u.district) { %><em style="color:#a0aec0">No jurisdiction</em><% } %>
+            </td>
+            <td><span class="badge <%= u.status === 'active' ? 'Active' : 'Suspended' %>"><%= u.status %></span></td>
+            <td style="white-space:nowrap">
+              <a href="/admin/users/<%= u.id %>/edit" style="color:#2b6cb0;font-size:.8rem;margin-right:.7rem"><i data-lucide="pencil" class="icon-inline"></i>Edit</a>
+              <form method="POST" action="/admin/users/<%= u.id %>/toggle" style="display:inline">
+                <button type="submit" style="background:none;border:none;color:<%= u.status==='active'?'#c53030':'#2f855a' %>;font-size:.8rem;cursor:pointer;margin-right:.7rem"><i data-lucide="<%= u.status==='active'?'power':'power' %>" class="icon-inline"></i><%= u.status==='active'?'Deactivate':'Activate' %></button>
+              </form>
+              <form class="reset" method="POST" action="/admin/users/<%= u.id %>/reset" style="display:inline">
+                <input type="hidden" name="new_password" id="pw-<%= u.id %>">
+                <button type="button" onclick="var p=prompt('New password for <%= u.username %> (min 6 chars):'); if(p){ document.getElementById('pw-<%= u.id %>').value=p; this.closest('form').submit(); }" style="background:none;border:none;color:#d69e2e;font-size:.8rem;cursor:pointer"><i data-lucide="key" class="icon-inline"></i>Reset PW</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

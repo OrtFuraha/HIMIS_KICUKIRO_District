@@ -1,0 +1,100 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Apprehension Report — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  @media print { .no-print { display:none !important } .main { padding:0 !important } }
+  .report-header { text-align:center;padding:1.5rem 0;border-bottom:2px solid #2b6cb0;margin-bottom:1.5rem }
+  .report-header h2 { font-size:1.3rem;margin-bottom:.3rem }
+  .report-header h3 { font-size:1rem;font-weight:400;color:#4a5568 }
+  .info-table { width:100%;border-collapse:collapse;margin-bottom:1.5rem;font-size:.9rem }
+  .info-table th { background:#f7fafc;text-align:left;padding:.6rem 1rem;width:30%;border:1px solid #e2e8f0 }
+  .info-table td { padding:.6rem 1rem;border:1px solid #e2e8f0 }
+  .photo-box { text-align:center;margin-bottom:1rem }
+  .photo-box img { max-width:160px;border-radius:8px;border:2px solid #e2e8f0 }
+</style>
+</head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <% if (created) { %><div class="no-print" style="background:#c6f6d5;color:#22543d;padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem"><i data-lucide="check-circle" class="icon-inline"></i>Apprehension saved. Report generated below.</div><% } %>
+
+    <div class="no-print" style="margin-bottom:1rem">
+      <a href="/apprehensions" style="color:#2b6cb0;text-decoration:none;margin-right:1rem"><i data-lucide="arrow-left" class="icon-inline"></i>Back</a>
+      <button onclick="window.print()" style="background:#2b6cb0;color:white;border:none;padding:.5rem 1rem;border-radius:6px;cursor:pointer;margin-right:.5rem"><i data-lucide="printer" class="icon-inline"></i>Print Report</button>
+      <a href="/individuals/<%= incident.individual_id %>" style="color:#2b6cb0;text-decoration:none"><i data-lucide="user" class="icon-inline"></i>View Individual Profile →</a>
+    </div>
+
+    <div class="card" style="padding:2rem">
+      <div class="report-header">
+        <h2><i data-lucide="landmark"></i>HAWKERS MANAGEMENT INFORMATION SYSTEM (HMIS)</h2>
+        <h3><i data-lucide="alert-triangle"></i>APPREHENSION AND CONFISCATED ITEMS REPORT</h3>
+      </div>
+
+      <div class="photo-box">
+        <% if (incident.photo_path) { %>
+          <img src="<%= incident.photo_path %>" alt="Individual photograph">
+        <% } else { %>
+          <div style="width:160px;height:160px;margin:0 auto;background:#edf2f7;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#a0aec0;font-size:.8rem"><i data-lucide="camera" style="width:40px;height:40px"></i></div>
+        <% } %>
+      </div>
+
+      <h3 style="margin-top:1.5rem"><i data-lucide="user"></i>Individual Information</h3>
+      <table class="info-table">
+        <tr><th><i data-lucide="fingerprint" class="icon-inline"></i>Individual ID</th><td><%= incident.individual_code %></td></tr>
+        <tr><th><i data-lucide="user" class="icon-inline"></i>Full Name</th><td><%= incident.first_name %> <%= incident.middle_name || '' %> <%= incident.last_name %></td></tr>
+        <tr><th><i data-lucide="user" class="icon-inline"></i>Gender</th><td><%= incident.gender || '—' %></td></tr>
+        <tr><th><i data-lucide="calendar" class="icon-inline"></i>Date of Birth</th><td><%= incident.dob || '—' %></td></tr>
+        <tr><th><i data-lucide="fingerprint" class="icon-inline"></i>National ID</th><td><%= incident.national_id || '—' %></td></tr>
+        <tr><th><i data-lucide="phone" class="icon-inline"></i>Phone</th><td><%= incident.phone || '—' %></td></tr>
+        <tr><th><i data-lucide="repeat" class="icon-inline"></i>Previous Apprehensions</th><td><strong style="color:#c53030"><%= previousCount %></strong></td></tr>
+        <tr><th><i data-lucide="bar-chart-3" class="icon-inline"></i>Total Recorded Apprehensions</th><td><strong><%= history.length %></strong> (including this one)</td></tr>
+      </table>
+
+      <h3><i data-lucide="alert-triangle"></i>Apprehension Details</h3>
+      <table class="info-table">
+        <tr><th><i data-lucide="fingerprint" class="icon-inline"></i>Incident ID</th><td><%= incident.incident_code %></td></tr>
+        <tr><th><i data-lucide="calendar" class="icon-inline"></i>Date</th><td><%= incident.date_of_apprehension %></td></tr>
+        <tr><th><i data-lucide="clock" class="icon-inline"></i>Time</th><td><%= incident.time_of_apprehension || '—' %></td></tr>
+        <tr><th><i data-lucide="building-2" class="icon-inline"></i>District</th><td><%= incident.district || '' %></td></tr>
+        <tr><th><i data-lucide="building" class="icon-inline"></i>Sector</th><td><%= incident.sector || '' %></td></tr>
+        <tr><th><i data-lucide="home" class="icon-inline"></i>Cell</th><td><%= incident.cell || '' %></td></tr>
+        <tr><th><i data-lucide="trees" class="icon-inline"></i>Village</th><td><%= incident.village || '—' %></td></tr>
+        <tr><th><i data-lucide="map-pin" class="icon-inline"></i>Specific Location</th><td><%= incident.specific_location || '—' %></td></tr>
+        <tr><th><i data-lucide="alert-circle" class="icon-inline"></i>Reason</th><td><%= incident.reason || '—' %></td></tr>
+        <tr><th><i data-lucide="file-text" class="icon-inline"></i>Description</th><td><%= incident.description || '—' %></td></tr>
+        <tr><th><i data-lucide="badge-check" class="icon-inline"></i>Responsible Officer</th><td><%= incident.officer_name || '—' %></td></tr>
+        <tr><th><i data-lucide="circle-dot" class="icon-inline"></i>Outcome</th><td><span class="badge Active"><%= incident.outcome %></span></td></tr>
+        <tr><th><i data-lucide="message-square" class="icon-inline"></i>Remarks</th><td><%= incident.remarks || '—' %></td></tr>
+      </table>
+
+      <h3><i data-lucide="package"></i>Confiscated Items</h3>
+      <% if (items.length === 0) { %>
+        <p style="color:#a0aec0;padding:1rem"><i data-lucide="inbox" class="icon-inline"></i>No items were recorded for this incident.</p>
+      <% } else { %>
+      <table class="info-table">
+        <tr><th>#</th><th><i data-lucide="package" class="icon-inline"></i>Item Name</th><th><i data-lucide="tag" class="icon-inline"></i>Category</th><th><i data-lucide="file-text" class="icon-inline"></i>Description</th><th><i data-lucide="hash" class="icon-inline"></i>Qty</th><th><i data-lucide="ruler" class="icon-inline"></i>Unit</th><th><i data-lucide="wrench" class="icon-inline"></i>Condition</th><th><i data-lucide="message-square" class="icon-inline"></i>Remarks</th></tr>
+        <% items.forEach((it, i) => { %>
+          <tr><td><%= i+1 %></td><td><%= it.item_name %></td><td><%= it.category || '' %></td><td><%= it.description || '' %></td><td><%= it.quantity %></td><td><%= it.unit %></td><td><%= it.condition || '' %></td><td><%= it.remarks || '' %></td></tr>
+        <% }) %>
+      </table>
+      <% } %>
+
+      <% if (attachments.length > 0) { %>
+        <h3><i data-lucide="paperclip"></i>Supporting Documents</h3>
+        <ul style="margin-left:1.5rem">
+          <% attachments.forEach(a => { %><li><i data-lucide="file" class="icon-inline"></i><a href="<%= a.file_path %>" target="_blank"><%= a.original_name %></a></li><% }) %>
+        </ul>
+      <% } %>
+
+      <h3 style="margin-top:2rem"><i data-lucide="history"></i>Historical Apprehension Information</h3>
+      <% if (previousCount === 0) { %>
+        <p style="color:#2f855a;padding:1rem;background:#f0fff4;border-radius:8px"><i data-lucide="check-circle" class="icon-inline"></i>No previous apprehension records found. This is the first recorded incident.</p>
+      <% } else { %>
+        <table class="info-table">
+          <tr><th>#</th><th><i data-lucide="calendar" class="icon-inline"></i>Date</th><th><i data-lucide="building-2" class="icon-inline"></i>District</th><th><i data-lucide="building" class="icon-inline"></i>Sector</th><th><i data-lucide="home" class="icon-inline"></i>Cell</th><th><i data-lucide="trees" class="icon-inline"></i>Village</th><th><i data-lucide="fingerprint" class="icon-inline"></i>Incident ID</th></tr>
+          <% let n = 0; history.forEach(h => { if (h.id === incident.id) return; n++; %>
+            <tr><td><%= n %></td><td><%= h.date_of_apprehension %></td><td><%= h.district||'' %></td><td><%= h.sector||'' %></td><td><%= h.cell||'' %></td><td><%= h.village||'' %></td><td><%= h.incident_code %></td></tr>
+          <% }) %>
+        </table>
+      <% } %>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

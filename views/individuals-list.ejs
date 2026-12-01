@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Individuals — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header><h1><i data-lucide="user"></i>Apprehended Individuals</h1><p>Search by name, National ID, or Individual ID</p></header>
+    <form method="GET" action="/individuals" style="margin-bottom:1rem;display:flex;gap:.5rem">
+      <input name="q" value="<%= q %>" placeholder="Search…" style="padding:.6rem .9rem;border:1px solid #e2e8f0;border-radius:8px;flex:1;max-width:400px">
+      <button type="submit" class="btn-primary" style="padding:.6rem 1.2rem;font-size:.85rem"><i data-lucide="search"></i>Search</button>
+    </form>
+    <div class="card">
+      <h3><i data-lucide="list"></i><%= individuals.length %> record(s)</h3>
+      <table>
+        <tr><th><i data-lucide="fingerprint"></i>Individual ID</th><th><i data-lucide="user"></i>Name</th><th><i data-lucide="fingerprint"></i>National ID</th><th><i data-lucide="user"></i>Gender</th><th><i data-lucide="alert-triangle"></i>Incidents</th><th></th></tr>
+        <% individuals.forEach(ind => { %>
+          <tr>
+            <td><%= ind.individual_code %></td>
+            <td><%= ind.first_name %> <%= ind.last_name %></td>
+            <td><%= ind.national_id || '—' %></td>
+            <td><%= ind.gender || '—' %></td>
+            <td><%= ind.incidents %></td>
+            <td><a href="/individuals/<%= ind.id %>" style="color:#2b6cb0"><i data-lucide="eye" class="icon-inline"></i>Profile →</a></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

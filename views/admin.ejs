@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Admin — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header style="display:flex;justify-content:space-between;align-items:center"><div><h1><i data-lucide="shield-check"></i>Administrator Dashboard</h1><p>Full system privileges &bull; All districts</p></div><form method="POST" action="/logout" style="margin:0"><button class="btn-primary" style="padding:.6rem 1.2rem;font-size:.85rem;background:#c53030;border:none;cursor:pointer"><i data-lucide="log-out" class="icon-inline"></i>Logout</button></form></header>
+
+    <div class="stats">
+      <div class="stat"><div class="label"><i data-lucide="users"></i>Total Users</div><div class="value"><%= systemStats.users %></div></div>
+      <div class="stat"><div class="label"><i data-lucide="shopping-basket"></i>Registered Hawkers</div><div class="value"><%= systemStats.hawkers %></div></div>
+      <div class="stat"><div class="label"><i data-lucide="building-2"></i>Sectors</div><div class="value"><%= systemStats.sectors %></div></div>
+      <div class="stat"><div class="label"><i data-lucide="home"></i>Cells</div><div class="value"><%= systemStats.cells %></div></div>
+      <div class="stat"><div class="label"><i data-lucide="trees"></i>Villages</div><div class="value"><%= systemStats.villages %></div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;padding:1.2rem 1.5rem">
+      <h3 style="border:none;padding:0 0 .8rem 0"><i data-lucide="zap"></i>Quick Actions</h3>
+      <a href="/admin/users/new" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;margin-right:.6rem"><i data-lucide="user-plus"></i>Create User</a>
+      <a href="/admin/users" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;background:#4a5568;margin-right:.6rem"><i data-lucide="users"></i>Manage Users</a>
+      <a href="/admin/locations" class="btn-primary" style="padding:.7rem 1.4rem;font-size:.9rem;background:#4a5568"><i data-lucide="map"></i>View Locations</a>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem">
+      <h3><i data-lucide="user-plus"></i>Recent User Registrations</h3>
+      <table>
+        <tr><th><i data-lucide="user"></i>Name</th><th><i data-lucide="key"></i>Username</th><th><i data-lucide="badge"></i>Role</th><th><i data-lucide="circle-dot"></i>Status</th><th><i data-lucide="calendar"></i>Created</th></tr>
+        <% recentUsers.forEach(u => { %>
+          <tr><td><%= u.first_name %> <%= u.last_name %></td><td><%= u.username %></td><td><%= labelRole(u.role) %></td><td><span class="badge <%= u.status === 'active' ? 'Active' : 'Suspended' %>"><%= u.status %></span></td><td style="font-size:.8rem;color:#718096"><%= u.created_at %></td></tr>
+        <% }) %>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><i data-lucide="shopping-basket"></i>All Hawkers</h3>
+      <table>
+        <tr><th><i data-lucide="user"></i>Name</th><th><i data-lucide="fingerprint"></i>ID</th><th><i data-lucide="file-badge"></i>Permit</th><th><i data-lucide="circle-dot"></i>Status</th></tr>
+        <% hawkers.forEach(h => { %>
+          <tr><td><%= h.name %></td><td><%= h.id_number || '' %></td><td><%= h.permit || '' %></td><td><span class="badge <%= h.status %>"><%= h.status %></span></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>

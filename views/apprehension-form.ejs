@@ -1,0 +1,208 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Register Apprehension — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  .sec-title { font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:#2b6cb0;margin:1.8rem 0 .8rem 0;padding-bottom:.4rem;border-bottom:2px solid #e2e8f0 }
+  .sec-title i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+  .grid2 { display:grid;grid-template-columns:1fr 1fr;gap:.9rem }
+  .grid3 { display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem }
+  .field label { display:block;font-size:.8rem;color:#4a5568;margin-bottom:.3rem }
+  .field input, .field select, .field textarea { width:100%;padding:.55rem;border:1px solid #e2e8f0;border-radius:6px;font-size:.9rem }
+  .history-box { background:#ebf8ff;border:2px solid #2b6cb0;border-radius:10px;padding:1.2rem;margin-bottom:1rem;display:none }
+  .history-box table { font-size:.85rem }
+  .item-row { display:grid;grid-template-columns:2fr 1.2fr 2fr .8fr .8fr 1fr 1.5fr;gap:.5rem;margin-bottom:.5rem;align-items:center }
+  .item-row input, .item-row select { padding:.45rem;border:1px solid #e2e8f0;border-radius:5px;font-size:.85rem }
+</style>
+</head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header>
+      <h1><i data-lucide="plus-circle"></i>Register New Apprehension</h1>
+      <p><a href="/apprehensions" style="color:#2b6cb0;text-decoration:none"><i data-lucide="arrow-left" class="icon-inline"></i>Back to Apprehension Management</a></p>
+    </header>
+    <% if (err) { %><div style="background:#fed7d7;color:#c53030;padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem"><i data-lucide="alert-circle" class="icon-inline"></i><%= err %></div><% } %>
+
+    <div id="historyBox" class="history-box">
+      <h3 style="margin-bottom:.6rem"><i data-lucide="alert-triangle"></i>PREVIOUS APPREHENSION HISTORY</h3>
+      <div id="historySummary"></div>
+      <div id="historyTable" style="margin-top:.8rem"></div>
+      <p style="margin-top:.8rem;font-size:.85rem;color:#2c5282"><em><i data-lucide="repeat" class="icon-inline"></i>This is a repeat apprehension. The new incident will be added to the individual's profile and the count will increase.</em></p>
+    </div>
+
+    <form method="POST" action="/apprehensions" enctype="multipart/form-data" class="card" style="padding:1.5rem 2rem">
+
+      <div class="sec-title"><i data-lucide="badge-check"></i>Section A — Cell Commander Information</div>
+      <div class="grid3">
+        <div class="field"><label>Officer Name</label><input value="<%= user.name %>" readonly></div>
+        <div class="field"><label>Role</label><input value="Cell Commander" readonly></div>
+        <div class="field"><label>Date / Time</label><input value="<%= new Date().toISOString().slice(0,16).replace('T',' ') %>" readonly></div>
+      </div>
+
+      <div class="sec-title"><i data-lucide="user"></i>Section B — Apprehended Individual</div>
+      <div class="grid3">
+        <div class="field"><label>First Name *</label><input name="first_name" required></div>
+        <div class="field"><label>Middle Name</label><input name="middle_name"></div>
+        <div class="field"><label>Last Name *</label><input name="last_name" required></div>
+        <div class="field"><label>Gender</label>
+          <select name="gender"><option value="">—</option><option>Male</option><option>Female</option></select>
+        </div>
+        <div class="field"><label>Date of Birth</label><input type="date" name="dob" id="dob"></div>
+        <div class="field"><label>Age (auto)</label><input id="age" readonly></div>
+        <div class="field"><label>National ID (for history lookup)</label><input name="national_id" id="national_id" placeholder="Type to auto-check history"></div>
+        <div class="field"><label>Phone</label><input name="phone"></div>
+        <div class="field"><label>Photograph</label><input type="file" name="photo" accept="image/*"></div>
+      </div>
+      <p style="margin-top:1rem;font-size:.85rem;color:#718096"><i data-lucide="home" class="icon-inline"></i>Residential location (where the person lives):</p>
+      <div class="grid2" style="margin-top:.5rem">
+        <div class="field"><label>Residential District</label>
+          <select name="res_district_id" id="res_district_id"><option value="">—</option>
+            <% districts.forEach(d => { %><option value="<%= d.id %>"><%= d.name %></option><% }) %>
+          </select></div>
+        <div class="field"><label>Residential Sector</label><select name="res_sector_id" id="res_sector_id"><option value="">—</option></select></div>
+        <div class="field"><label>Residential Cell</label><select name="res_cell_id" id="res_cell_id"><option value="">—</option></select></div>
+        <div class="field"><label>Residential Village</label><select name="res_village_id" id="res_village_id"><option value="">—</option></select></div>
+      </div>
+
+      <div class="sec-title"><i data-lucide="alert-triangle"></i>Section C — Apprehension Details</div>
+      <div class="grid3">
+        <div class="field"><label>Date of Apprehension *</label><input type="date" name="date_of_apprehension" required value="<%= new Date().toISOString().slice(0,10) %>"></div>
+        <div class="field"><label>Time</label><input type="time" name="time_of_apprehension"></div>
+        <div class="field"><label>Outcome</label>
+          <select name="outcome">
+            <option>Recorded</option><option>Under Review</option><option>Released</option>
+            <option>Referred</option><option>Pending Resolution</option><option>Closed</option>
+          </select>
+        </div>
+      </div>
+      <p style="margin-top:1rem;font-size:.85rem;color:#718096"><i data-lucide="map-pin" class="icon-inline"></i>Location where the apprehension occurred:</p>
+      <div class="grid2" style="margin-top:.5rem">
+        <div class="field"><label>District</label>
+          <select name="inc_district_id" id="inc_district_id">
+            <% districts.forEach(d => { %><option value="<%= d.id %>" <%= d.id == user.district_id ? 'selected' : '' %>><%= d.name %></option><% }) %>
+          </select></div>
+        <div class="field"><label>Sector</label><select name="inc_sector_id" id="inc_sector_id"></select></div>
+        <div class="field"><label>Cell</label><select name="inc_cell_id" id="inc_cell_id"></select></div>
+        <div class="field"><label>Village</label><select name="inc_village_id" id="inc_village_id"><option value="">—</option></select></div>
+      </div>
+      <div class="grid2" style="margin-top:.9rem">
+        <div class="field"><label>Specific Location / Landmark</label><input name="specific_location" placeholder="e.g. near Kimironko market gate"></div>
+        <div class="field"><label>Reason for Apprehension</label><input name="reason" placeholder="e.g. illegal street vending"></div>
+      </div>
+      <div class="field" style="margin-top:.9rem"><label>Description of Incident</label><textarea name="description" rows="3"></textarea></div>
+      <div class="field" style="margin-top:.9rem"><label>Remarks</label><textarea name="remarks" rows="2"></textarea></div>
+      <div class="field" style="margin-top:.9rem"><label>Supporting Documents (max 5)</label><input type="file" name="attachments" multiple></div>
+
+      <div class="sec-title"><i data-lucide="package"></i>Section D — Confiscated Items</div>
+      <div class="item-row" style="font-size:.75rem;text-transform:uppercase;color:#718096;font-weight:600">
+        <div>Item Name</div><div>Category</div><div>Description</div><div>Qty</div><div>Unit</div><div>Condition</div><div>Remarks</div>
+      </div>
+      <div id="itemsContainer">
+        <div class="item-row">
+          <input name="item_name" placeholder="Tomatoes">
+          <input name="item_category" placeholder="Food">
+          <input name="item_description" placeholder="Fresh produce">
+          <input name="item_quantity" type="number" step="0.01" placeholder="15">
+          <select name="item_unit"><option>Units</option><option>Kg</option><option>Baskets</option><option>Bags</option><option>Crates</option><option>Pieces</option><option>Litres</option></select>
+          <select name="item_condition"><option>Good</option><option>Damaged</option><option>Perishable</option><option>Spoiled</option></select>
+          <input name="item_remarks" placeholder="">
+        </div>
+      </div>
+      <button type="button" id="addItem" style="margin-top:.5rem;background:#4a5568;color:white;border:none;padding:.5rem 1rem;border-radius:6px;cursor:pointer"><i data-lucide="plus" class="icon-inline"></i>Add Another Item</button>
+
+      <div style="margin-top:2rem;display:flex;gap:1rem">
+        <button type="submit" class="btn-primary" style="padding:.8rem 2rem;border:none;cursor:pointer"><i data-lucide="save"></i>Save Apprehension &amp; Generate Report</button>
+        <a href="/apprehensions" style="padding:.8rem 2rem;color:#718096;text-decoration:none"><i data-lucide="x" class="icon-inline"></i>Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$('dob').addEventListener('change', e => {
+  const d = new Date(e.target.value);
+  if (isNaN(d)) { $('age').value = ''; return; }
+  const age = Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000));
+  $('age').value = age;
+});
+
+async function loadSectors(distId, targetSel) {
+  targetSel.innerHTML = '<option value="">—</option>';
+  if (!distId) return;
+  const r = await fetch('/api/sectors/' + distId); const rows = await r.json();
+  rows.forEach(s => targetSel.insertAdjacentHTML('beforeend', `<option value="${s.id}">${s.name}</option>`));
+}
+async function loadCells(sectorId, targetSel) {
+  targetSel.innerHTML = '<option value="">—</option>';
+  if (!sectorId) return;
+  const r = await fetch('/api/cells/' + sectorId); const rows = await r.json();
+  rows.forEach(c => targetSel.insertAdjacentHTML('beforeend', `<option value="${c.id}">${c.name}</option>`));
+}
+async function loadVillages(cellId, targetSel) {
+  targetSel.innerHTML = '<option value="">—</option>';
+  if (!cellId) return;
+  const r = await fetch('/api/villages/' + cellId); const rows = await r.json();
+  rows.forEach(v => targetSel.insertAdjacentHTML('beforeend', `<option value="${v.id}">${v.name}</option>`));
+}
+
+$('res_district_id').addEventListener('change', e => { loadSectors(e.target.value, $('res_sector_id')); $('res_cell_id').innerHTML='<option value="">—</option>'; $('res_village_id').innerHTML='<option value="">—</option>'; });
+$('res_sector_id').addEventListener('change', e => { loadCells(e.target.value, $('res_cell_id')); $('res_village_id').innerHTML='<option value="">—</option>'; });
+$('res_cell_id').addEventListener('change', e => loadVillages(e.target.value, $('res_village_id')));
+
+$('inc_district_id').addEventListener('change', e => { loadSectors(e.target.value, $('inc_sector_id')); $('inc_cell_id').innerHTML='<option value="">—</option>'; $('inc_village_id').innerHTML='<option value="">—</option>'; });
+$('inc_sector_id').addEventListener('change', e => { loadCells(e.target.value, $('inc_cell_id')); $('inc_village_id').innerHTML='<option value="">—</option>'; });
+$('inc_cell_id').addEventListener('change', e => loadVillages(e.target.value, $('inc_village_id')));
+
+(async () => {
+  const distId = '<%= user.district_id || "" %>';
+  if (distId) {
+    await loadSectors(distId, $('inc_sector_id'));
+    const secId = '<%= user.sector_id || "" %>';
+    if (secId) { $('inc_sector_id').value = secId; await loadCells(secId, $('inc_cell_id')); }
+    const cellId = '<%= user.cell_id || "" %>';
+    if (cellId) { $('inc_cell_id').value = cellId; await loadVillages(cellId, $('inc_village_id')); }
+  }
+})();
+
+$('addItem').addEventListener('click', () => {
+  const row = $('itemsContainer').firstElementChild.cloneNode(true);
+  row.querySelectorAll('input').forEach(i => i.value = '');
+  $('itemsContainer').appendChild(row);
+});
+
+let lookupTimer;
+$('national_id').addEventListener('input', e => {
+  clearTimeout(lookupTimer);
+  const nid = e.target.value.trim();
+  if (nid.length < 4) { $('historyBox').style.display = 'none'; return; }
+  lookupTimer = setTimeout(async () => {
+    const r = await fetch('/api/individuals/lookup?national_id=' + encodeURIComponent(nid));
+    const d = await r.json();
+    if (!d.found) { $('historyBox').style.display = 'none'; return; }
+    $('historyBox').style.display = 'block';
+    const ind = d.individual;
+    $('historySummary').innerHTML = `<strong><i data-lucide="user" class="icon-inline"></i>${ind.first_name} ${ind.middle_name || ''} ${ind.last_name}</strong> &bull; <i data-lucide="fingerprint" class="icon-inline"></i>${ind.individual_code} &bull; National ID: ${ind.national_id || '—'}<br><br><strong><i data-lucide="repeat" class="icon-inline"></i>Total previous apprehensions: ${d.previousCount}</strong>`;
+    if (d.previousCount > 0) {
+      let html = '<table style="width:100%"><tr><th>Date</th><th>District</th><th>Sector</th><th>Cell</th><th>Village</th><th>Reason</th></tr>';
+      d.previous.forEach(p => { html += `<tr><td>${p.date_of_apprehension}</td><td>${p.district||''}</td><td>${p.sector||''}</td><td>${p.cell||''}</td><td>${p.village||''}</td><td>${p.reason||''}</td></tr>`; });
+      html += '</table>';
+      $('historyTable').innerHTML = html;
+    } else {
+      $('historyTable').innerHTML = '<p style="color:#2f855a"><i data-lucide="check-circle" class="icon-inline"></i>No previous apprehension records found — this will be the first recorded incident.</p>';
+    }
+    if (!$('national_id').dataset.autoFilled) {
+      document.querySelector('[name=first_name]').value = ind.first_name || '';
+      document.querySelector('[name=middle_name]').value = ind.middle_name || '';
+      document.querySelector('[name=last_name]').value = ind.last_name || '';
+      document.querySelector('[name=gender]').value = ind.gender || '';
+      document.querySelector('[name=dob]').value = ind.dob || '';
+      document.querySelector('[name=phone]').value = ind.phone || '';
+      $('national_id').dataset.autoFilled = '1';
+    }
+    lucide.createIcons();
+  }, 400);
+});
+
+lucide.createIcons();
+</script>
+</body></html>

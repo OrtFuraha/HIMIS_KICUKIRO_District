@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Login — HMIS</title>
+<link rel="stylesheet" href="/style.css"></head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <h2>Sign in</h2>
+    <p class="sub">Access your HMIS dashboard</p>
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <form method="POST" action="/login">
+      <label>Username</label>
+      <input type="text" name="username" required autofocus>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+</body></html>

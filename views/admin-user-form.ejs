@@ -1,0 +1,117 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title><%= mode === 'create' ? 'Create' : 'Edit' %> User — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header>
+      <h1><i data-lucide="<%= mode === 'create' ? 'user-plus' : 'user-cog' %>"></i><%= mode === 'create' ? 'Create User' : 'Edit User' %></h1>
+      <p><a href="/admin/users" style="color:#2b6cb0;text-decoration:none"><i data-lucide="arrow-left" class="icon-inline"></i>Back to User Management</a></p>
+    </header>
+    <% if (err) { %><div style="background:#fed7d7;color:#c53030;padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem"><i data-lucide="alert-circle" class="icon-inline"></i><%= err %></div><% } %>
+    <form method="POST" action="<%= mode === 'create' ? '/admin/users' : '/admin/users/' + userRecord.id %>" class="card" style="padding:1.5rem 2rem">
+      <h3 style="border:none;padding:0 0 1rem 0"><i data-lucide="user"></i>Personal Information</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <label>First name *<input name="first_name" required value="<%= userRecord?.first_name || '' %>" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem"></label>
+        <label>Last name *<input name="last_name" required value="<%= userRecord?.last_name || '' %>" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem"></label>
+        <label>Username *<input name="username" required value="<%= userRecord?.username || '' %>" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem"></label>
+        <label>Email<input name="email" type="email" value="<%= userRecord?.email || '' %>" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem"></label>
+        <label>Phone<input name="phone" value="<%= userRecord?.phone || '' %>" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem"></label>
+        <label>Staff ID<input name="staff_id" value="<%= userRecord?.staff_id || '' %>" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem"></label>
+      </div>
+
+      <h3 style="border:none;padding:1.5rem 0 1rem 0"><i data-lucide="lock"></i>Account Information</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <label>Role *
+          <select name="role" required style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+            <% ['admin','dea','district_official','daso_district','daso_sector','cell_commander','executive_secretary'].forEach(r => { %>
+              <option value="<%= r %>" <%= userRecord?.role === r ? 'selected' : '' %>><%= {admin:'Administrator',dea:'DEA',district_official:'District Official',daso_district:'District DASO Coordinator',daso_sector:'Sector DASO Coordinator',cell_commander:'Cell Commander',executive_secretary:'Executive Secretary'}[r] %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>Status
+          <select name="status" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+            <option value="active" <%= (userRecord?.status || 'active') === 'active' ? 'selected' : '' %>>Active</option>
+            <option value="inactive" <%= userRecord?.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+          </select>
+        </label>
+        <label>Password <%= mode === 'edit' ? '(leave blank to keep)' : '*' %>
+          <input name="password" type="password" <%= mode === 'create' ? 'required' : '' %> style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+        </label>
+        <label>Confirm Password
+          <input name="confirm" type="password" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+        </label>
+      </div>
+
+      <h3 style="border:none;padding:1.5rem 0 1rem 0"><i data-lucide="map"></i>Administrative Jurisdiction</h3>
+      <p style="color:#718096;font-size:.85rem;margin-bottom:1rem">Assign District → Sector → Cell → Village. Options cascade based on your selection.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <label>District
+          <select id="district_id" name="district_id" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+            <option value="">— none —</option>
+            <% districts.forEach(d => { %>
+              <option value="<%= d.id %>" <%= userRecord?.district_id == d.id ? 'selected' : '' %>><%= d.name %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>Sector
+          <select id="sector_id" name="sector_id" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+            <option value="">— none —</option>
+          </select>
+        </label>
+        <label>Cell
+          <select id="cell_id" name="cell_id" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+            <option value="">— none —</option>
+          </select>
+        </label>
+        <label>Village
+          <select id="village_id" name="village_id" style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:6px;margin-top:.3rem">
+            <option value="">— none —</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="margin-top:2rem;display:flex;gap:1rem">
+        <button type="submit" class="btn-primary" style="padding:.8rem 2rem;border:none;cursor:pointer"><i data-lucide="save"></i><%= mode === 'create' ? 'Create User' : 'Save Changes' %></button>
+        <a href="/admin/users" style="padding:.8rem 2rem;color:#718096;text-decoration:none"><i data-lucide="x" class="icon-inline"></i>Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const pre = { district_id: '<%= userRecord?.district_id || "" %>', sector_id: '<%= userRecord?.sector_id || "" %>', cell_id: '<%= userRecord?.cell_id || "" %>', village_id: '<%= userRecord?.village_id || "" %>' };
+const $ = id => document.getElementById(id);
+
+async function loadSectors(distId, keep) {
+  $('sector_id').innerHTML = '<option value="">— none —</option>';
+  $('cell_id').innerHTML = '<option value="">— none —</option>';
+  $('village_id').innerHTML = '<option value="">— none —</option>';
+  if (!distId) return;
+  const r = await fetch('/api/sectors/' + distId); const rows = await r.json();
+  rows.forEach(s => $('sector_id').insertAdjacentHTML('beforeend', `<option value="${s.id}" ${keep==s.id?'selected':''}>${s.name}</option>`));
+}
+async function loadCells(sectorId, keep) {
+  $('cell_id').innerHTML = '<option value="">— none —</option>';
+  $('village_id').innerHTML = '<option value="">— none —</option>';
+  if (!sectorId) return;
+  const r = await fetch('/api/cells/' + sectorId); const rows = await r.json();
+  rows.forEach(c => $('cell_id').insertAdjacentHTML('beforeend', `<option value="${c.id}" ${keep==c.id?'selected':''}>${c.name}</option>`));
+}
+async function loadVillages(cellId, keep) {
+  $('village_id').innerHTML = '<option value="">— none —</option>';
+  if (!cellId) return;
+  const r = await fetch('/api/villages/' + cellId); const rows = await r.json();
+  rows.forEach(v => $('village_id').insertAdjacentHTML('beforeend', `<option value="${v.id}" ${keep==v.id?'selected':''}>${v.name}</option>`));
+}
+
+$('district_id').addEventListener('change', e => loadSectors(e.target.value));
+$('sector_id').addEventListener('change', e => loadCells(e.target.value));
+$('cell_id').addEventListener('change', e => loadVillages(e.target.value));
+
+(async () => {
+  if (pre.district_id) { await loadSectors(pre.district_id, pre.sector_id); }
+  if (pre.sector_id)   { await loadCells(pre.sector_id, pre.cell_id); }
+  if (pre.cell_id)     { await loadVillages(pre.cell_id, pre.village_id); }
+})();
+lucide.createIcons();
+</script>
+</body></html>

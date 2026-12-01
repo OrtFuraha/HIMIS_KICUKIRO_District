@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Administrative Locations — HMIS</title><link rel="stylesheet" href="/style.css"><script src="https://unpkg.com/lucide@latest"></script></head>
+<body><div class="layout">
+  <%- include('partials/nav') %>
+  <div class="main">
+    <header><h1><i data-lucide="map"></i>Administrative Locations</h1><p>District › Sector › Cell › Village hierarchy (read-only view)</p></header>
+    <% tree.forEach(d => { %>
+      <div class="card" style="margin-bottom:1rem;padding:1rem 1.5rem">
+        <h3 style="border:none;padding:0 0 .8rem 0"><i data-lucide="building-2"></i><%= d.name %> District</h3>
+        <% d.sectors.forEach(s => { %>
+          <details style="margin-bottom:.5rem;padding:.5rem 0;border-top:1px solid #edf2f7">
+            <summary style="cursor:pointer;font-weight:600;color:#2b6cb0"><i data-lucide="building" class="icon-inline"></i><%= s.name %> Sector <span style="color:#a0aec0;font-weight:400;font-size:.85rem">(<%= s.cells.length %> cells)</span></summary>
+            <ul style="margin:.7rem 0 0 1rem;list-style:none;font-size:.9rem">
+              <% s.cells.forEach(c => { %>
+                <li style="padding:.3rem 0"><i data-lucide="home" class="icon-inline"></i><strong><%= c.name %></strong> <span style="color:#a0aec0">— <i data-lucide="trees" class="icon-inline"></i><%= c.villageCount %> villages</span></li>
+              <% }) %>
+            </ul>
+          </details>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+</div><script>lucide.createIcons();</script></body></html>
