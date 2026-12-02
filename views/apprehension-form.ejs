@@ -119,90 +119,269 @@
 <script>
 const $ = id => document.getElementById(id);
 
-$('dob').addEventListener('change', e => {
-  const d = new Date(e.target.value);
-  if (isNaN(d)) { $('age').value = ''; return; }
-  const age = Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000));
-  $('age').value = age;
-});
+// ---------- AGE AUTO-CALC ----------
+function calcAge(dobStr) {
+  if (!dobStr) return "";
+  const dob = new Date(dobStr + "T00:00:00");
+  if (isNaN(dob)) return "";
+  const today = new Date();
+  if (dob > today) return "invalid";
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return age;
+}
+const dobEl = $("dob");
+const ageEl = $("age");
+if (dobEl && ageEl) {
+  const refresh = () => {
+    const v = calcAge(dobEl.value);
+    ageEl.value = v === "invalid" ? "" : v;
+    dobEl.setCustomValidity(v === "invalid" ? "Date of birth cannot be in the future" : "");
+  };
+  dobEl.addEventListener("change", refresh);
+  dobEl.addEventListener("input", refresh);
+  dobEl.max = new Date().toISOString().slice(0,10);
+  if (dobEl.value) refresh();
+}
 
+// ---------- CASCADING DROPDOWNS ----------
+async function fetchJSON(url) {
+  const r = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function setOptions(sel, items, placeholder) {
+  if (!sel) return;
+  sel.innerHTML = "";
+  const ph = document.createElement("option");
+  ph.value = ""; ph.textContent = placeholder || "—";
+  sel.appendChild(ph);
+  (items || []).forEach(o => {
+    const opt = document.createElement("option");
+    opt.value = o.id; opt.textContent = o.name;
+    sel.appendChild(opt);
+  });
+}
+function setLoading(sel, text) {
+  if (!sel) return;
+  sel.innerHTML = "<option value=\"\">" + text + "</option>";
+}
 async function loadSectors(distId, targetSel) {
-  targetSel.innerHTML = '<option value="">—</option>';
-  if (!distId) return;
-  const r = await fetch('/api/sectors/' + distId); const rows = await r.json();
-  rows.forEach(s => targetSel.insertAdjacentHTML('beforeend', `<option value="${s.id}">${s.name}</option>`));
+  if (!targetSel) return;
+  if (!distId) { setOptions(targetSel, [], "—"); return; }
+  setLoading(targetSel, "Loading…");
+  try {
+    const rows = await fetchJSON("/api/sectors/" + distId);
+    setOptions(targetSel, rows, rows.length ? "— select sector —" : "No sectors found");
+  } catch (e) { setOptions(targetSel, [], "Failed to load"); }
 }
 async function loadCells(sectorId, targetSel) {
-  targetSel.innerHTML = '<option value="">—</option>';
-  if (!sectorId) return;
-  const r = await fetch('/api/cells/' + sectorId); const rows = await r.json();
-  rows.forEach(c => targetSel.insertAdjacentHTML('beforeend', `<option value="${c.id}">${c.name}</option>`));
+  if (!targetSel) return;
+  if (!sectorId) { setOptions(targetSel, [], "—"); return; }
+  setLoading(targetSel, "Loading…");
+  try {
+    const rows = await fetchJSON("/api/cells/" + sectorId);
+    setOptions(targetSel, rows, rows.length ? "— select cell —" : "No cells found");
+  } catch (e) { setOptions(targetSel, [], "Failed to load"); }
 }
 async function loadVillages(cellId, targetSel) {
-  targetSel.innerHTML = '<option value="">—</option>';
-  if (!cellId) return;
-  const r = await fetch('/api/villages/' + cellId); const rows = await r.json();
-  rows.forEach(v => targetSel.insertAdjacentHTML('beforeend', `<option value="${v.id}">${v.name}</option>`));
+  if (!targetSel) return;
+  if (!cellId) { setOptions(targetSel, [], "—"); return; }
+  setLoading(targetSel, "Loading…");
+  try {
+    const rows = await fetchJSON("/api/villages/" + cellId);
+    setOptions(targetSel, rows, rows.length ? "— select village —" : "No villages found");
+  } catch (e) { setOptions(targetSel, [], "Failed to load"); }
 }
 
-$('res_district_id').addEventListener('change', e => { loadSectors(e.target.value, $('res_sector_id')); $('res_cell_id').innerHTML='<option value="">—</option>'; $('res_village_id').innerHTML='<option value="">—</option>'; });
-$('res_sector_id').addEventListener('change', e => { loadCells(e.target.value, $('res_cell_id')); $('res_village_id').innerHTML='<option value="">—</option>'; });
-$('res_cell_id').addEventListener('change', e => loadVillages(e.target.value, $('res_village_id')));
+// Residential cascade
+const rD = $("res_district_id"), rS = $("res_sector_id"), rC = $("res_cell_id"), rV = $("res_village_id");
+if (rD && rS && rC && rV) {
+  rD.addEventListener("change", async e => {
+    setOptions(rC, [], "—"); setOptions(rV, [], "—");
+    await loadSectors(e.target.value, rS);
+  });
+  rS.addEventListener("change", async e => {
+    setOptions(rV, [], "—");
+    await loadCells(e.target.value, rC);
+  });
+  rC.addEventListener("change", async e => {
+    await loadVillages(e.target.value, rV);
+  });
+}
 
-$('inc_district_id').addEventListener('change', e => { loadSectors(e.target.value, $('inc_sector_id')); $('inc_cell_id').innerHTML='<option value="">—</option>'; $('inc_village_id').innerHTML='<option value="">—</option>'; });
-$('inc_sector_id').addEventListener('change', e => { loadCells(e.target.value, $('inc_cell_id')); $('inc_village_id').innerHTML='<option value="">—</option>'; });
-$('inc_cell_id').addEventListener('change', e => loadVillages(e.target.value, $('inc_village_id')));
+// Incident cascade
+const iD = $("inc_district_id"), iS = $("inc_sector_id"), iC = $("inc_cell_id"), iV = $("inc_village_id");
+if (iD && iS && iC && iV) {
+  iD.addEventListener("change", async e => {
+    setOptions(iC, [], "—"); setOptions(iV, [], "—");
+    await loadSectors(e.target.value, iS);
+  });
+  iS.addEventListener("change", async e => {
+    setOptions(iV, [], "—");
+    await loadCells(e.target.value, iC);
+  });
+  iC.addEventListener("change", async e => {
+    await loadVillages(e.target.value, iV);
+  });
+}
 
+// Auto-prefill incident jurisdiction from logged-in officer
 (async () => {
-  const distId = '<%= user.district_id || "" %>';
-  if (distId) {
-    await loadSectors(distId, $('inc_sector_id'));
-    const secId = '<%= user.sector_id || "" %>';
-    if (secId) { $('inc_sector_id').value = secId; await loadCells(secId, $('inc_cell_id')); }
-    const cellId = '<%= user.cell_id || "" %>';
-    if (cellId) { $('inc_cell_id').value = cellId; await loadVillages(cellId, $('inc_village_id')); }
-  }
+  const distId  = "<%= user.district_id || "" %>";
+  const secId   = "<%= user.sector_id   || "" %>";
+  const cellId  = "<%= user.cell_id     || "" %>";
+  const villId  = "<%= user.village_id  || "" %>";
+  if (!iD || !distId) return;
+  try {
+    iD.value = distId;
+    await loadSectors(distId, iS);
+    if (secId) {
+      iS.value = secId;
+      if (!iS.value) { Array.from(iS.options).forEach(o => { if (o.text == secId) iS.value = o.value; }); }
+      await loadCells(iS.value, iC);
+      if (cellId) {
+        iC.value = cellId;
+        if (!iC.value) { Array.from(iC.options).forEach(o => { if (o.text == cellId) iC.value = o.value; }); }
+        await loadVillages(iC.value, iV);
+        if (villId) {
+          iV.value = villId;
+          if (!iV.value) { Array.from(iV.options).forEach(o => { if (o.text == villId) iV.value = o.value; }); }
+        }
+      }
+    }
+  } catch (e) { console.error("prefill error", e); }
 })();
 
-$('addItem').addEventListener('click', () => {
-  const row = $('itemsContainer').firstElementChild.cloneNode(true);
-  row.querySelectorAll('input').forEach(i => i.value = '');
-  $('itemsContainer').appendChild(row);
-});
+// ---------- ADD ANOTHER ITEM ----------
+const itemsContainer = $("itemsContainer");
+const addItemBtn = $("addItem");
+function buildItemRow() {
+  const row = document.createElement("div");
+  row.className = "item-row";
+  row.style.position = "relative";
+  row.innerHTML = '<input name="item_name" placeholder="Tomatoes">' +
+    '<input name="item_category" placeholder="Food">' +
+    '<input name="item_description" placeholder="Fresh produce">' +
+    '<input name="item_quantity" type="number" step="0.01" placeholder="15">' +
+    '<select name="item_unit"><option>Units</option><option>Kg</option><option>Baskets</option><option>Bags</option><option>Crates</option><option>Pieces</option><option>Litres</option></select>' +
+    '<select name="item_condition"><option>Good</option><option>Damaged</option><option>Perishable</option><option>Spoiled</option></select>' +
+    '<input name="item_remarks" placeholder="">';
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "removeItem";
+  btn.textContent = "×";
+  btn.title = "Remove this item";
+  btn.style.cssText = "position:absolute;right:-30px;top:6px;background:#c53030;color:#fff;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;";
+  btn.addEventListener("click", () => {
+    if (itemsContainer.querySelectorAll(".item-row").length > 1) row.remove();
+    else row.querySelectorAll("input").forEach(i => i.value = "");
+  });
+  row.appendChild(btn);
+  return row;
+}
+if (addItemBtn && itemsContainer) {
+  addItemBtn.addEventListener("click", () => {
+    itemsContainer.appendChild(buildItemRow());
+    if (window.lucide) lucide.createIcons();
+  });
+  const firstRow = itemsContainer.querySelector(".item-row");
+  if (firstRow && !firstRow.querySelector(".removeItem")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "removeItem";
+    btn.textContent = "×";
+    btn.title = "Clear this item";
+    btn.style.cssText = "position:absolute;right:-30px;top:6px;background:#c53030;color:#fff;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;";
+    firstRow.style.position = "relative";
+    btn.addEventListener("click", () => {
+      if (itemsContainer.querySelectorAll(".item-row").length > 1) firstRow.remove();
+      else firstRow.querySelectorAll("input").forEach(i => i.value = "");
+    });
+    firstRow.appendChild(btn);
+  }
+}
 
+// ---------- DUPLICATE NATIONAL ID DETECTION ----------
 let lookupTimer;
-$('national_id').addEventListener('input', e => {
-  clearTimeout(lookupTimer);
-  const nid = e.target.value.trim();
-  if (nid.length < 4) { $('historyBox').style.display = 'none'; return; }
-  lookupTimer = setTimeout(async () => {
-    const r = await fetch('/api/individuals/lookup?national_id=' + encodeURIComponent(nid));
-    const d = await r.json();
-    if (!d.found) { $('historyBox').style.display = 'none'; return; }
-    $('historyBox').style.display = 'block';
-    const ind = d.individual;
-    $('historySummary').innerHTML = `<strong><i data-lucide="user" class="icon-inline"></i>${ind.first_name} ${ind.middle_name || ''} ${ind.last_name}</strong> &bull; <i data-lucide="fingerprint" class="icon-inline"></i>${ind.individual_code} &bull; National ID: ${ind.national_id || '—'}<br><br><strong><i data-lucide="repeat" class="icon-inline"></i>Total previous apprehensions: ${d.previousCount}</strong>`;
-    if (d.previousCount > 0) {
-      let html = '<table style="width:100%"><tr><th>Date</th><th>District</th><th>Sector</th><th>Cell</th><th>Village</th><th>Reason</th></tr>';
-      d.previous.forEach(p => { html += `<tr><td>${p.date_of_apprehension}</td><td>${p.district||''}</td><td>${p.sector||''}</td><td>${p.cell||''}</td><td>${p.village||''}</td><td>${p.reason||''}</td></tr>`; });
-      html += '</table>';
-      $('historyTable').innerHTML = html;
-    } else {
-      $('historyTable').innerHTML = '<p style="color:#2f855a"><i data-lucide="check-circle" class="icon-inline"></i>No previous apprehension records found — this will be the first recorded incident.</p>';
-    }
-    if (!$('national_id').dataset.autoFilled) {
-      document.querySelector('[name=first_name]').value = ind.first_name || '';
-      document.querySelector('[name=middle_name]').value = ind.middle_name || '';
-      document.querySelector('[name=last_name]').value = ind.last_name || '';
-      document.querySelector('[name=gender]').value = ind.gender || '';
-      document.querySelector('[name=dob]').value = ind.dob || '';
-      document.querySelector('[name=phone]').value = ind.phone || '';
-      $('national_id').dataset.autoFilled = '1';
-    }
-    lucide.createIcons();
-  }, 400);
-});
+const nidEl = $("national_id");
+if (nidEl) {
+  nidEl.addEventListener("input", e => {
+    clearTimeout(lookupTimer);
+    const nid = (e.target.value || "").trim();
+    const box = $("historyBox");
+    if (nid.length < 4) { if (box) box.style.display = "none"; return; }
+    lookupTimer = setTimeout(async () => {
+      try {
+        const d = await fetchJSON("/api/individuals/lookup?national_id=" + encodeURIComponent(nid));
+        if (!d.found) { if (box) box.style.display = "none"; return; }
+        if (box) box.style.display = "block";
+        const ind = d.individual;
+        const fullName = (ind.first_name || "") + " " + (ind.middle_name || "") + " " + (ind.last_name || "");
+        let prevLoc = "—";
+        if (d.previous && d.previous.length) {
+          const last = d.previous[0];
+          prevLoc = [last.district, last.sector, last.cell, last.village].filter(Boolean).join(" › ");
+        }
+        const photo = ind.photo_path
+          ? '<img src="' + ind.photo_path + '" style="width:80px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e0;vertical-align:middle;margin-right:1rem">'
+          : '<div style="display:inline-block;width:80px;height:80px;background:#edf2f7;border-radius:6px;vertical-align:middle;margin-right:1rem;text-align:center;line-height:80px;color:#a0aec0;font-size:11px">no photo</div>';
+        $("historySummary").innerHTML =
+          '<div style="background:#fff5f5;border-left:4px solid #c53030;padding:.7rem 1rem;border-radius:6px;margin-bottom:.8rem">' +
+          '<strong style="color:#c53030;font-size:1rem">⚠ DUPLICATE IDENTIFICATION NUMBER DETECTED</strong>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;margin-bottom:.6rem">' + photo +
+          '<div><div><strong>' + fullName + '</strong></div>' +
+          '<div style="font-size:.85rem;color:#4a5568">Individual ID: <strong>' + ind.individual_code + '</strong></div>' +
+          '<div style="font-size:.85rem;color:#4a5568">National ID: ' + (ind.national_id || "—") + '</div>' +
+          '<div style="font-size:.85rem;color:#4a5568">Previous registration: ' + prevLoc + '</div>' +
+          '</div></div>' +
+          '<div style="font-size:.9rem"><strong>Previous apprehensions: ' + d.previousCount + '</strong></div>';
+        if (d.previousCount > 0) {
+          let html = '<table style="width:100%;margin-top:.6rem;border-collapse:collapse;font-size:.82rem">' +
+            '<tr style="background:#e6f0fa"><th style="text-align:left;padding:.4rem">Date</th><th style="text-align:left;padding:.4rem">District</th><th style="text-align:left;padding:.4rem">Sector</th><th style="text-align:left;padding:.4rem">Cell</th><th style="text-align:left;padding:.4rem">Village</th><th style="text-align:left;padding:.4rem">Reason</th></tr>';
+          d.previous.forEach(p => {
+            html += '<tr><td style="padding:.35rem">' + (p.date_of_apprehension||"") + '</td><td style="padding:.35rem">' + (p.district||"") + '</td><td style="padding:.35rem">' + (p.sector||"") + '</td><td style="padding:.35rem">' + (p.cell||"") + '</td><td style="padding:.35rem">' + (p.village||"") + '</td><td style="padding:.35rem">' + (p.reason||"") + '</td></tr>';
+          });
+          html += "</table>";
+          $("historyTable").innerHTML = html;
+        } else {
+          $("historyTable").innerHTML = '<p style="color:#2f855a;margin-top:.5rem">No previous apprehension records — this will be the first incident for this individual.</p>';
+        }
+        if (!nidEl.dataset.autoFilled) {
+          const setVal = (name, val) => { const el = document.querySelector("[name=" + name + "]"); if (el && val) el.value = val; };
+          setVal("first_name", ind.first_name);
+          setVal("middle_name", ind.middle_name);
+          setVal("last_name", ind.last_name);
+          setVal("gender", ind.gender);
+          setVal("dob", ind.dob);
+          setVal("phone", ind.phone);
+          if (ind.res_district_id && rD) {
+            rD.value = ind.res_district_id;
+            await loadSectors(ind.res_district_id, rS);
+            if (ind.res_sector_id) {
+              rS.value = ind.res_sector_id;
+              await loadCells(ind.res_sector_id, rC);
+              if (ind.res_cell_id) {
+                rC.value = ind.res_cell_id;
+                await loadVillages(ind.res_cell_id, rV);
+                if (ind.res_village_id) rV.value = ind.res_village_id;
+              }
+            }
+          }
+          if (dobEl && ageEl) {
+            const v = calcAge(dobEl.value);
+            ageEl.value = v === "invalid" ? "" : v;
+          }
+          nidEl.dataset.autoFilled = "1";
+        }
+        if (window.lucide) lucide.createIcons();
+      } catch (err) { console.error("lookup error", err); }
+    }, 400);
+  });
+}
 
-lucide.createIcons();
+if (window.lucide) lucide.createIcons();
 </script>
 </body></html>

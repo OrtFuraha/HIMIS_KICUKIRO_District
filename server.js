@@ -460,13 +460,19 @@ async function start() {
 
         // Create incident
         const incCode = nextCode('APP', 'apprehension_incidents', 'incident_code');
+        const inc_district_id = b.inc_district_id || u.district_id;
+        const inc_sector_id   = b.inc_sector_id   || u.sector_id;
+        const inc_cell_id     = b.inc_cell_id     || u.cell_id;
+        if (!inc_district_id || !inc_sector_id || !inc_cell_id) {
+          return res.redirect('/apprehensions/new?err=' + encodeURIComponent('District, Sector and Cell are required on the incident'));
+        }
         const incInfo = run(`INSERT INTO apprehension_incidents
           (incident_code, individual_id, district_id, sector_id, cell_id, village_id, specific_location,
            date_of_apprehension, time_of_apprehension, reason, description, officer_id, officer_name, remarks, outcome)
           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           [incCode, individual.id,
-           b.inc_district_id || u.district_id, b.inc_sector_id || u.sector_id,
-           b.inc_cell_id || u.cell_id, b.inc_village_id || null, b.specific_location || null,
+           inc_district_id, inc_sector_id, inc_cell_id,
+           b.inc_village_id || null, b.specific_location || null,
            b.date_of_apprehension, b.time_of_apprehension || null,
            b.reason || null, b.description || null,
            u.id, u.name, b.remarks || null, b.outcome || 'Recorded']);
